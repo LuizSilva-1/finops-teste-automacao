@@ -1,0 +1,65 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "FinOpsReadOnlyAccess",
+      "Effect": "Allow",
+      "Action": [
+        "ce:GetCostAndUsage",
+        "ce:GetCostForecast",
+        "ce:GetReservationUtilization",
+        "ce:GetReservationPurchaseRecommendation",
+        "ce:GetRightsizingRecommendation",
+        "ce:GetSavingsPlansPurchaseRecommendation",
+        "budgets:ViewBudget",
+        "budgets:DescribeBudgets",
+        "cloudtrail:LookupEvents",
+        "cloudtrail:GetTrailStatus",
+        "config:DescribeConfigRules",
+        "config:GetResourceConfigHistory",
+        "ec2:Describe*",
+        "rds:Describe*",
+        "s3:ListBucket",
+        "s3:GetBucketTagging",
+        "lambda:List*",
+        "lambda:Get*",
+        "dynamodb:Describe*",
+        "dynamodb:List*",
+        "ecs:Describe*",
+        "ecs:List*",
+        "eks:Describe*",
+        "eks:List*",
+        "elasticache:Describe*",
+        "elasticache:List*",
+        "tag:GetResources",
+        "tag:GetTagKeys",
+        "tag:GetTagValues"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "FinOpsDynamoDBAccess",
+      "Effect": "Allow",
+      "Action": [
+        "dynamodb:PutItem",
+        "dynamodb:GetItem",
+        "dynamodb:Query",
+        "dynamodb:Scan",
+        "dynamodb:UpdateItem"
+      ],
+      "Resource": [
+        "arn:aws:dynamodb:*:*:table/finops-*"
+      ]
+    },
+    {
+      "Sid": "FinOpsSNSPublish",
+      "Effect": "Allow",
+      "Action": [
+        "sns:Publish"
+      ],
+      "Resource": [
+        "arn:aws:sns:*:*:finops-*"
+      ]
+    }
+  ]
+}

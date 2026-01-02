@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FinOps AWS - Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: #0f172a;
+            color: #e2e8f0;
+            line-height: 1.6;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 2rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+        }
+        
+        .header h1 {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .header p {
+            opacity: 0.9;
+            font-size: 1.1rem;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        
+        .demo-badge {
+            display: inline-block;
+            background: #f59e0b;
+            color: #000;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-weight: bold;
+            margin-bottom: 1rem;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .stat-card {
+            background: #1e293b;
+            padding: 1.5rem;
+            border-radius: 12px;
+            border: 1px solid #334155;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 16px rgba(0,0,0,0.4);
+        }
+        
+        .stat-label {
+            color: #94a3b8;
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.5rem;
+        }
+        
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #fff;
+        }
+        
+        .stat-value.green { color: #10b981; }
+        .stat-value.red { color: #ef4444; }
+        .stat-value.yellow { color: #f59e0b; }
+        .stat-value.blue { color: #3b82f6; }
+        
+        .stat-subtext {
+            color: #64748b;
+            font-size: 0.875rem;
+            margin-top: 0.5rem;
+        }
+        
+        .section {
+            background: #1e293b;
+            padding: 2rem;
+            border-radius: 12px;
+            border: 1px solid #334155;
+            margin-bottom: 2rem;
+        }
+        
+        .section-title {
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .icon {
+            width: 24px;
+            height: 24px;
+        }
+        
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .table th {
+            text-align: left;
+            padding: 1rem;
+            background: #0f172a;
+            color: #94a3b8;
+            font-weight: 600;
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        
+        .table td {
+            padding: 1rem;
+            border-top: 1px solid #334155;
+        }
+        
+        .table tr:hover {
+            background: #334155;
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        
+        .badge-create { background: #10b981; color: #000; }
+        .badge-delete { background: #ef4444; color: #fff; }
+        .badge-modify { background: #3b82f6; color: #fff; }
+        
+        .badge-high { background: #ef4444; color: #fff; }
+        .badge-medium { background: #f59e0b; color: #000; }
+        .badge-low { background: #10b981; color: #000; }
+        
+        .service-bar {
+            display: flex;
+            margin-bottom: 1rem;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .service-name {
+            min-width: 200px;
+            font-weight: 500;
+        }
+        
+        .service-bar-bg {
+            flex: 1;
+            height: 32px;
+            background: #0f172a;
+            border-radius: 6px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .service-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            padding: 0 0.75rem;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+        
+        .service-cost {
+            min-width: 100px;
+            text-align: right;
+            font-weight: 600;
+            color: #10b981;
+        }
+        
+        .alert-box {
+            background: #7c2d12;
+            border: 1px solid #ea580c;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: start;
+            gap: 1rem;
+        }
+        
+        .alert-icon {
+            color: #fb923c;
+            font-size: 1.5rem;
+        }
+        
+        .alert-content {
+            flex: 1;
+        }
+        
+        .alert-title {
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+        
+        .recommendation-card {
+            background: #0f172a;
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            border-left: 4px solid #10b981;
+        }
+        
+        .recommendation-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 0.75rem;
+        }
+        
+        .recommendation-title {
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+        
+        .savings {
+            color: #10b981;
+            font-weight: bold;
+            font-size: 1.25rem;
+        }
+        
+        .recommendation-description {
+            color: #94a3b8;
+            margin-bottom: 0.5rem;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 3rem;
+        }
+        
+        .spinner {
+            border: 4px solid #334155;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .info-box {
+            background: #1e40af;
+            border: 1px solid #3b82f6;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 2rem;
+        }
+        
+        .info-box strong {
+            color: #60a5fa;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="container">
+            <h1>🚀 FinOps AWS - Dashboard</h1>
+            <p>Controle completo de custos e recursos da sua conta AWS</p>
+        </div>
+    </div>
+    
+    <div class="container">
+        <div class="demo-badge">
+            🎭 MODO DEMONSTRAÇÃO - Dados Mockados
+        </div>
+        
+        <div class="info-box">
+            <strong>ℹ️ Modo Demo:</strong> Esta é uma prévia da ferramenta com dados de exemplo. 
+            Para conectar sua conta AWS real, configure as credenciais e execute o deploy da infraestrutura.
+        </div>
+        
+        <!-- Stats Grid -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">Custo Mensal Atual</div>
+                <div class="stat-value">$4,287.50</div>
+                <div class="stat-subtext">Janeiro 2026</div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-label">Previsão Fim do Mês</div>
+                <div class="stat-value yellow">$6,850.00</div>
+                <div class="stat-subtext">↑ 15% vs mês anterior</div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-label">Eventos Hoje</div>
+                <div class="stat-value blue">127</div>
+                <div class="stat-subtext">32 criações de recursos</div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-label">Economia Potencial</div>
+                <div class="stat-value green">$1,240.00/mês</div>
+                <div class="stat-subtext">5 recomendações ativas</div>
+            </div>
+        </div>
+        
+        <!-- Alertas -->
+        <div class="section">
+            <h2 class="section-title">⚠️ Alertas Ativos</h2>
+            
+            <div class="alert-box">
+                <div class="alert-icon">🔥</div>
+                <div class="alert-content">
+                    <div class="alert-title">Custo Diário Elevado</div>
+                    <div>Ontem: $285.50 (excedeu limite de $200)</div>
+                </div>
+            </div>
+            
+            <div class="alert-box">
+                <div class="alert-icon">📈</div>
+                <div class="alert-content">
+                    <div class="alert-title">Previsão Mensal Acima do Orçamento</div>
+                    <div>Projeção de $6,850 excede orçamento de $6,000</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Top Services -->
+        <div class="section">
+            <h2 class="section-title">💰 Top 5 Serviços por Custo</h2>
+            
+            <div class="service-bar">
+                <div class="service-name">Amazon EC2</div>
+                <div class="service-bar-bg">
+                    <div class="service-bar-fill" style="width: 100%;">100%</div>
+                </div>
+                <div class="service-cost">$1,850.25</div>
+            </div>
+            
+            <div class="service-bar">
+                <div class="service-name">Amazon RDS</div>
+                <div class="service-bar-bg">
+                    <div class="service-bar-fill" style="width: 65%;">65%</div>
+                </div>
+                <div class="service-cost">$1,203.80</div>
+            </div>
+            
+            <div class="service-bar">
+                <div class="service-name">Amazon S3</div>
+                <div class="service-bar-bg">
+                    <div class="service-bar-fill" style="width: 42%;">42%</div>
+                </div>
+                <div class="service-cost">$775.50</div>
+            </div>
+            
+            <div class="service-bar">
+                <div class="service-name">AWS Lambda</div>
+                <div class="service-bar-bg">
+                    <div class="service-bar-fill" style="width: 18%;">18%</div>
+                </div>
+                <div class="service-cost">$328.45</div>
+            </div>
+            
+            <div class="service-bar">
+                <div class="service-name">Amazon DynamoDB</div>
+                <div class="service-bar-bg">
+                    <div class="service-bar-fill" style="width: 7%;">7%</div>
+                </div>
+                <div class="service-cost">$129.50</div>
+            </div>
+        </div>
+        
+        <!-- Eventos Recentes -->
+        <div class="section">
+            <h2 class="section-title">📋 Eventos Recentes (Últimas 24h)</h2>
+            
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Tipo</th>
+                        <th>Recurso</th>
+                        <th>ID/Nome</th>
+                        <th>Usuário</th>
+                        <th>Região</th>
+                        <th>Horário</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><span class="badge badge-create">Create</span></td>
+                        <td>EC2 Instance</td>
+                        <td>i-0abc123def456</td>
+                        <td>john.doe</td>
+                        <td>us-east-1</td>
+                        <td>10:30 AM</td>
+                    </tr>
+                    <tr>
+                        <td><span class="badge badge-create">Create</span></td>
+                        <td>RDS Instance</td>
+                        <td>prod-database</td>
+                        <td>maria.silva</td>
+                        <td>us-west-2</td>
+                        <td>09:15 AM</td>
+                    </tr>
+                    <tr>
+                        <td><span class="badge badge-delete">Delete</span></td>
+                        <td>S3 Bucket</td>
+                        <td>temp-data-bucket</td>
+                        <td>admin</td>
+                        <td>us-east-1</td>
+                        <td>08:45 AM</td>
+                    </tr>
+                    <tr>
+                        <td><span class="badge badge-modify">Modify</span></td>
+                        <td>Lambda Function</td>
+                        <td>process-orders</td>
+                        <td>john.doe</td>
+                        <td>us-east-1</td>
+                        <td>07:20 AM</td>
+                    </tr>
+                    <tr>
+                        <td><span class="badge badge-create">Create</span></td>
+                        <td>DynamoDB Table</td>
+                        <td>user-sessions</td>
+                        <td>maria.silva</td>
+                        <td>us-east-1</td>
+                        <td>Yesterday 11:50 PM</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        
+        <!-- Recomendações -->
+        <div class="section">
+            <h2 class="section-title">💡 Recomendações de Otimização</h2>
+            
+            <div class="recommendation-card">
+                <div class="recommendation-header">
+                    <div>
+                        <div class="recommendation-title">Rightsizing: EC2 i-0abc123def456</div>
+                        <span class="badge badge-high">Alta Prioridade</span>
+                    </div>
+                    <div class="savings">-$126.50/mês</div>
+                </div>
+                <div class="recommendation-description">
+                    Instância t3.xlarge com utilização média de 18%. Recomendamos reduzir para t3.large.
+                </div>
+                <div style="color: #64748b; font-size: 0.875rem;">
+                    💡 Ação: Alterar tipo de instância de t3.xlarge → t3.large
+                </div>
+            </div>
+            
+            <div class="recommendation-card">
+                <div class="recommendation-header">
+                    <div>
+                        <div class="recommendation-title">Reserved Instances: EC2</div>
+                        <span class="badge badge-high">Alta Prioridade</span>
+                    </div>
+                    <div class="savings">-$485.00/mês</div>
+                </div>
+                <div class="recommendation-description">
+                    5 instâncias t3.medium rodando 24/7. Economia de 31% com Reserved Instances.
+                </div>
+                <div style="color: #64748b; font-size: 0.875rem;">
+                    💡 Ação: Comprar 5x t3.medium RIs (1 ano, sem pagamento antecipado)
+                </div>
+            </div>
+            
+            <div class="recommendation-card">
+                <div class="recommendation-header">
+                    <div>
+                        <div class="recommendation-title">RDS Storage Não Utilizado</div>
+                        <span class="badge badge-medium">Média Prioridade</span>
+                    </div>
+                    <div class="savings">-$328.00/mês</div>
+                </div>
+                <div class="recommendation-description">
+                    RDS "prod-database" com 500GB provisionados, apenas 120GB em uso (24%).
+                </div>
+                <div style="color: #64748b; font-size: 0.875rem;">
+                    💡 Ação: Reduzir storage de 500GB → 200GB
+                </div>
+            </div>
+            
+            <div class="recommendation-card">
+                <div class="recommendation-header">
+                    <div>
+                        <div class="recommendation-title">Elastic IPs Não Associados</div>
+                        <span class="badge badge-medium">Média Prioridade</span>
+                    </div>
+                    <div class="savings">-$108.00/mês</div>
+                </div>
+                <div class="recommendation-description">
+                    3 Elastic IPs alocados mas não associados a nenhuma instância.
+                </div>
+                <div style="color: #64748b; font-size: 0.875rem;">
+                    💡 Ação: Liberar Elastic IPs não utilizados
+                </div>
+            </div>
+            
+            <div class="recommendation-card">
+                <div class="recommendation-header">
+                    <div>
+                        <div class="recommendation-title">S3 Lifecycle Policies</div>
+                        <span class="badge badge-low">Baixa Prioridade</span>
+                    </div>
+                    <div class="savings">-$192.50/mês</div>
+                </div>
+                <div class="recommendation-description">
+                    Bucket "logs-archive" com 2.5TB de dados antigos sem política de lifecycle.
+                </div>
+                <div style="color: #64748b; font-size: 0.875rem;">
+                    💡 Ação: Configurar transição para Glacier após 90 dias
+                </div>
+            </div>
+        </div>
+        
+        <div class="info-box" style="margin-top: 2rem;">
+            <strong>🚀 Próximos Passos:</strong> 
+            <ol style="margin-left: 1.5rem; margin-top: 0.5rem;">
+                <li>Configure suas credenciais AWS: <code>aws configure</code></li>
+                <li>Execute o deploy: <code>cd infrastructure/terraform && terraform apply</code></li>
+                <li>Inicie a API: <code>cd backend && python -m uvicorn api.main:app --reload</code></li>
+                <li>Acesse dados reais em: <a href="http://localhost:8000/docs" style="color: #60a5fa;">http://localhost:8000/docs</a></li>
+            </ol>
+        </div>
+    </div>
+</body>
+</html>
